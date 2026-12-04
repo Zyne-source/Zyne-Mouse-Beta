@@ -1,0 +1,47 @@
+feature,area,priority,original,clone,notes
+Daftar game terpasang / tambah game,games,must,yes,partial,S01 S02; daftar contoh; belum baca app terpasang
+Peluncur game dengan satu tombol,games,must,yes,partial,"kartu ""Mulai Game""; geser-untuk-mulai ada; belum membuka game"
+Pemetaan keyboard ke titik layar,input,must,yes,no,inti; sumber publik
+Pemetaan gerak mouse ke kamera,input,must,yes,no,inti; sumber publik
+Injeksi input lewat layanan aksesibilitas,input,must,yes,no,tersulit
+Overlay mengambang saat bermain,input,must,yes,no,S04
+Koneksi mouse/keyboard (Bluetooth/kabel),devices,must,yes,partial,"status ""Tidak tersambung""; deteksi nyata; pairing dilakukan sistem"
+Indikator status perangkat,devices,should,yes,yes,dua pil di S01; nyata
+Profil keymap per game (simpan/muat),input,should,yes,no,
+Pengaturan sensitivitas,input,should,yes,no,
+Konverter sensitivitas,tools,could,yes,no,sumber publik
+Panduan DPI / kalkulator performa,tools,could,yes,no,sumber publik
+Makro,input,could,yes,no,sumber publik
+Profil game siap pakai (preset),games,could,yes,no,sumber publik: 12 profil
+Transisi layar halus dengan blur (tab dan dialog),design,should,no,partial,"fitur baru dari pengguna; blur butuh Android 12+; cadangan fade; ditulis, belum diuji di perangkat"
+Rebrand ke nama Zyne Mouse,brand,must,no,partial,nama dan logo sendiri; paket Zyne Free / Zyne Premium; nama dan ikon sementara huruf Z; logo final belum
+Pengaturan grafis: texture filtering dan resolusi filtering,games,could,yes,partial,S02b; putuskan cara kerja dulu; UI saja; belum diterapkan
+Piksel Tajam (toggle) dan Reset Normal,games,could,yes,partial,S02b; UI saja; belum diterapkan
+Panel menu dalam game (ubin pintasan),input,could,yes,no,S11; di luar cakupan UI APK
+Skala resolusi,games,could,yes,no,S11
+Monitoring info saat bermain,tools,could,yes,no,S11
+Pembersih RAM,tools,could,yes,no,S11
+Crosshair Assist,skip,skip,yes,no,tidak dibangun: alat bantu bidik di game menembak
+Pemantauan layanan (status, uptime, PID, UID, versi),settings,must,yes,no,S05
+Info perangkat (model, Android, ABI),account,should,yes,no,S04
+Detail game dengan tab Home dan Grafis,games,should,yes,yes,S02; isi tab belum terlihat; tab Utama dan Grafis
+Slider geser-untuk-mulai,games,should,yes,yes,S02; plus Enter dan aksi aksesibilitas
+Pengaturan Input: mode Kompatibilitas / Virtual,input,must,yes,partial,S07; Virtual premium; UI dan gembok; belum berefek
+Input Hybrid aktif/mati,input,should,yes,partial,S07; Aktif premium; UI dan gembok; belum berefek
+Prioritas input (slider) dan Reset Normal,input,should,yes,partial,S07; UI; belum berefek
+Tampilkan koordinat sentuhan dan tampilkan sentuhan,settings,could,yes,partial,S06; pintasan opsi pengembang; toggle tersimpan; opsi sistem belum diubah
+Pilih bahasa,settings,should,yes,no,S08; default ikut sistem; baru toast
+Tautan komunitas (WhatsApp, Discord, TikTok),settings,could,yes,no,isi dengan tautan sendiri
+Paket premium 1/3/12 bulan,account,should,yes,partial,S04; harga sendiri; UI; harga sementara; pembayaran contoh
+Gerbang fitur premium (gembok),account,must,yes,partial,"Virtual dan Hybrid Aktif terkunci untuk akun gratis; gembok dan dialog; bendera lokal, belum server"
+Macro block (premium),input,could,yes,no,detail belum terlihat
+Interval dan durasi tap 1 ms (premium),input,could,yes,no,detail belum terlihat
+Helper berhak shell (Wireless Debugging atau Shizuku),input,must,yes,no,menggantikan AccessibilityService di rencana lama
+Sistem kredit (1 kredit = 1 game dimainkan),account,must,yes,partial,dipotong saat Mulai Game; batas saldo 100; aturan lokal; server belum
+Kredit dari iklan rewarded,account,should,yes,partial,S06 belum dilihat; tombol + simulasi; AdMob belum
+VIP: kredit tanpa batas,account,should,yes,partial,langganan Google Play; bendera lokal; Play Billing belum
+Akun dengan ID,account,must,yes,partial,S07; ID acak lokal; akun server belum
+Pengaturan app (bahasa dll),settings,should,yes,no,S08 belum dilihat
+Onboarding izin aksesibilitas/overlay,settings,must,inferensi,no,wajib agar injeksi jalan
+Bantuan bidik otomatis / anti-cheat bypass,skip,skip,unknown,no,tidak dibangun: melanggar aturan game
+Logo, nama, dan teks asli,skip,skip,yes,no,tidak disalin; rebrand wajib

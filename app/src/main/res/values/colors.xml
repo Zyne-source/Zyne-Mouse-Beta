@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sama dengan token bg dan accent di replica/design/tokens.json -->
+    <color name="zyne_bg">#0F1515</color>
+    <color name="zyne_accent">#22EFA7</color>
+</resources>

@@ -1,0 +1,47 @@
+package app.zyne.mouse.data
+
+data class Game(val packageName: String, val name: String)
+
+enum class InputMode { Compat, Virtual }
+
+data class InputSettings(
+    val mode: InputMode = InputMode.Compat,
+    val hybrid: Boolean = false,
+    val priority: Int = 0,
+    val showCoordinates: Boolean = false,
+    val showTouches: Boolean = false,
+)
+
+data class GraphicsSettings(
+    val textureLevel: Int = 0,
+    val resolutionLevel: Int = 0,
+    val sharpPixels: Boolean = true,
+)
+
+data class DeviceState(val mouse: Boolean = false, val keyboard: Boolean = false) {
+    val anyConnected: Boolean get() = mouse || keyboard
+}
+
+data class Account(
+    val shortId: String,
+    val credits: Int,
+    val creditCap: Int,
+    val isPremium: Boolean,
+)
+
+data class ServiceStatus(
+    val connected: Boolean,
+    val startedAtMillis: Long,
+    val pid: Int,
+    val uid: Int,
+    val version: String,
+)
+
+data class Plan(val months: Int, val priceIdr: Int, val title: String, val badge: String? = null) {
+    val perMonthIdr: Int get() = priceIdr / months
+}
+
+sealed interface StartResult {
+    data object Started : StartResult
+    data class Refused(val reason: String) : StartResult
+}
