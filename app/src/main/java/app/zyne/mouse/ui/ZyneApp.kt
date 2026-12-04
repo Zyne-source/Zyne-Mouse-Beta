@@ -3,6 +3,7 @@ package app.zyne.mouse.ui
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -74,6 +75,7 @@ sealed interface DialogKind {
     data object PremiumNotice : DialogKind
 }
 
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun ZyneApp(vm: ZyneViewModel) {
     val repo = vm.repo
