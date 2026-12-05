@@ -19,6 +19,8 @@ object ShizukuInput {
     private val main = Handler(Looper.getMainLooper())
     private var service: IInputService? = null
     private var binding = false
+    @Volatile var lastError: String = ""
+        private set
     private val waiting = ArrayList<(IInputService?) -> Unit>()
 
     fun isInstalled(context: Context): Boolean = try {
@@ -60,6 +62,11 @@ object ShizukuInput {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             service = if (binder != null && binder.pingBinder()) IInputService.Stub.asInterface(binder) else null
             binding = false
+            val d = try { service?.diag().orEmpty() } catch (t: Throwable) { t.message.orEmpty() }
+            if (d.isNotEmpty()) {
+                lastError = d
+                service = null
+            } else if (service != null) lastError = ""
             flush(service)
         }
 
@@ -92,14 +99,16 @@ object ShizukuInput {
                 .debuggable(false)
                 .version(1)
             Shizuku.bindUserService(args, connection)
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
             binding = false
+            lastError = "bind: ${t.javaClass.simpleName} ${t.message}"
             flush(null)
             return
         }
         main.postDelayed({
             if (binding && waiting.isNotEmpty()) {
                 binding = false
+                lastError = "helper tidak merespons dalam 10 detik"
                 flush(null)
             }
         }, 10_000)

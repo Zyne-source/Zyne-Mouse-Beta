@@ -142,7 +142,7 @@ class RealZyneRepository(
         }
         ShizukuInput.withService(context) { svc ->
             if (svc == null) {
-                refuse("Helper input gagal dimulai. Coba mulai ulang Shizuku.")
+                refuse("Helper input gagal: ${ShizukuInput.lastError.ifBlank { "tidak diketahui" }}")
                 return@withService
             }
             // Semua pemeriksaan lolos dan helper siap: 1 kredit dipakai, tidak dikembalikan.

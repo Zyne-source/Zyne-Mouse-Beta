@@ -13,8 +13,10 @@ import kotlin.system.exitProcess
  */
 class InputUserService : IInputService.Stub() {
 
-    private val manager: Any
-    private val injectMethod: Method
+    private var manager: Any? = null
+    private var injectMethod: Method? = null
+    private var injectArgs = 2
+    private var error: String = ""
 
     private val ids = ArrayList<Int>()
     private val xs = HashMap<Int, Float>()
@@ -22,16 +24,42 @@ class InputUserService : IInputService.Stub() {
     private var downTime = 0L
 
     init {
-        val cls = try {
-            Class.forName("android.hardware.input.InputManagerGlobal")
-        } catch (e: ClassNotFoundException) {
-            Class.forName("android.hardware.input.InputManager")
+        // Jangan pernah melempar dari konstruktor: proses helper mati diam-diam dan app hanya melihat "gagal".
+        val problems = StringBuilder()
+        for (name in listOf("android.hardware.input.InputManagerGlobal", "android.hardware.input.InputManager")) {
+            if (manager != null) break
+            try {
+                val cls = Class.forName(name)
+                val getInstance = cls.getDeclaredMethod("getInstance")
+                getInstance.isAccessible = true
+                val inst = getInstance.invoke(null) ?: error("instance null")
+                val m = findInject(inst.javaClass)
+                manager = inst
+                injectMethod = m
+                injectArgs = m.parameterTypes.size
+            } catch (t: Throwable) {
+                problems.append(name.substringAfterLast('.')).append(": ").append(t.javaClass.simpleName)
+                    .append(' ').append((t.cause ?: t).message).append("; ")
+            }
         }
-        val getInstance = cls.getDeclaredMethod("getInstance")
-        getInstance.isAccessible = true
-        manager = getInstance.invoke(null)!!
-        injectMethod = manager.javaClass.getMethod("injectInputEvent", InputEvent::class.java, Int::class.javaPrimitiveType)
+        error = if (manager != null) "" else problems.toString().ifBlank { "tidak ada InputManager" }
     }
+
+    private fun findInject(c: Class<*>): Method {
+        var cur: Class<*>? = c
+        while (cur != null) {
+            val ms = cur.declaredMethods.filter { it.name == "injectInputEvent" }
+            val m = ms.firstOrNull { it.parameterTypes.size == 2 } ?: ms.firstOrNull { it.parameterTypes.size == 3 }
+            if (m != null) {
+                m.isAccessible = true
+                return m
+            }
+            cur = cur.superclass
+        }
+        throw NoSuchMethodException("injectInputEvent")
+    }
+
+    override fun diag(): String = error
 
     override fun destroy() {
         exitProcess(0)
@@ -96,7 +124,9 @@ class InputUserService : IInputService.Stub() {
             0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0,
         )
         try {
-            injectMethod.invoke(manager, event, 0) // 0 = INJECT_INPUT_EVENT_MODE_ASYNC
+            val m = injectMethod ?: return
+            if (injectArgs == 3) m.invoke(manager, event, 0, -1) // mode async, target uid bebas
+            else m.invoke(manager, event, 0) // 0 = INJECT_INPUT_EVENT_MODE_ASYNC
         } catch (_: Throwable) {
         } finally {
             event.recycle()
