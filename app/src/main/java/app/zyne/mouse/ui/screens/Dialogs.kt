@@ -42,11 +42,12 @@ private val LEVEL_NAMES = listOf("Normal", "Sedang", "Tinggi", "Maks")
 
 /** S02 + S02b: detail satu game. Tab Utama berisi geser-untuk-mulai, tab Grafis berisi pengaturan tampilan. */
 @Composable
-fun GameDialog(repo: ZyneRepository, game: Game, onDismiss: () -> Unit) {
+fun GameDialog(repo: ZyneRepository, game: Game, onEditKeymap: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val account by repo.account.collectAsState()
     val devices by repo.devices.collectAsState()
     val graphics by repo.graphics.collectAsState()
+    val engine by repo.engine.collectAsState()
     var tab by remember { mutableIntStateOf(0) }
 
     ZyneDialog(title = game.name, onDismiss = onDismiss) {
@@ -60,26 +61,32 @@ fun GameDialog(repo: ZyneRepository, game: Game, onDismiss: () -> Unit) {
         if (tab == 0) {
             val cost = if (account.isPremium) "Gratis untuk akun premium" else "Memakai 1 kredit, tidak dikembalikan"
             ZText(cost, style = ZyneType.label, color = Zyne.colors.textMuted)
+            val problem = when {
+                !engine.installed -> "Shizuku belum terpasang (lihat Setelan > Mesin input)."
+                !engine.alive -> "Shizuku belum berjalan."
+                !engine.permission -> "Izin Shizuku belum diberikan."
+                !engine.overlay -> "Izin tampil di atas app lain belum diberikan."
+                !devices.anyConnected -> "Belum ada mouse atau keyboard terhubung."
+                else -> null
+            }
             ZText(
-                text = when {
-                    !devices.anyConnected -> "Belum ada mouse atau keyboard terhubung."
-                    else -> "Perangkat siap."
-                },
+                text = problem ?: "Siap. Esc jeda, F10 selesai.",
                 style = ZyneType.label,
-                color = if (devices.anyConnected) Zyne.colors.accent else Zyne.colors.warning,
+                color = if (problem == null) Zyne.colors.accent else Zyne.colors.warning,
             )
             SwipeToStart(
                 label = "Geser untuk main",
                 onComplete = {
-                    when (val result = repo.startGame(game)) {
-                        StartResult.Started -> {
-                            Toast.makeText(context, "Dimulai (mode contoh: input belum disuntikkan).", Toast.LENGTH_SHORT).show()
-                            onDismiss()
+                    repo.startGame(game) { result ->
+                        when (result) {
+                            StartResult.Started -> onDismiss()
+                            is StartResult.Refused -> Toast.makeText(context, result.reason, Toast.LENGTH_LONG).show()
                         }
-                        is StartResult.Refused -> Toast.makeText(context, result.reason, Toast.LENGTH_SHORT).show()
                     }
                 },
             )
+            ZButton(text = "Atur tata letak tombol", primary = false, onClick = onEditKeymap)
+            ZButton(text = "Hapus dari daftar", primary = false, onClick = { repo.removeGame(game); onDismiss() })
         } else {
             LabeledSlider(
                 label = "Filter tekstur",

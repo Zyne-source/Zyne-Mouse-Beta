@@ -10,6 +10,11 @@ import app.zyne.mouse.ui.theme.ZyneTheme
 class MainActivity : ComponentActivity() {
     private val viewModel: ZyneViewModel by viewModels()
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.repo.refreshEngine()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {

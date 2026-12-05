@@ -37,7 +37,7 @@ import app.zyne.mouse.ui.theme.ZyneType
 
 /** S01: daftar game dan status perangkat. */
 @Composable
-fun HomeScreen(repo: ZyneRepository, onOpenGame: (Game) -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(repo: ZyneRepository, onOpenGame: (Game) -> Unit, onAddGame: () -> Unit, modifier: Modifier = Modifier) {
     val games by repo.games.collectAsState()
     val devices by repo.devices.collectAsState()
 
@@ -55,7 +55,7 @@ fun HomeScreen(repo: ZyneRepository, onOpenGame: (Game) -> Unit, modifier: Modif
             Pill(
                 container = Zyne.colors.surface,
                 description = "Daftarkan game baru",
-                onClick = { repo.addSampleGame() },
+                onClick = onAddGame,
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, tint = Zyne.colors.text, modifier = Modifier.size(16.dp))
                 ZText("Daftarkan game", style = ZyneType.label)

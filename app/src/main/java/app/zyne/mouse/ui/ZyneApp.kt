@@ -49,6 +49,8 @@ import app.zyne.mouse.ui.components.focusRing
 import app.zyne.mouse.ui.screens.AccountScreen
 import app.zyne.mouse.ui.screens.ExtraSettingsDialog
 import app.zyne.mouse.ui.screens.GameDialog
+import app.zyne.mouse.ui.screens.AppPickerDialog
+import app.zyne.mouse.ui.screens.KeymapDialog
 import app.zyne.mouse.ui.screens.HomeScreen
 import app.zyne.mouse.ui.screens.InputSettingsDialog
 import app.zyne.mouse.ui.screens.PremiumNoticeDialog
@@ -70,6 +72,8 @@ enum class Tab(val label: String, val icon: ImageVector) {
 
 sealed interface DialogKind {
     data class GameDetail(val game: Game) : DialogKind
+    data class Keymap(val game: Game) : DialogKind
+    data object Picker : DialogKind
     data object Input : DialogKind
     data object Extra : DialogKind
     data object PremiumNotice : DialogKind
@@ -135,6 +139,7 @@ fun ZyneApp(vm: ZyneViewModel) {
                             Tab.Main -> HomeScreen(
                                 repo = repo,
                                 onOpenGame = { dialog = DialogKind.GameDetail(it) },
+                                onAddGame = { dialog = DialogKind.Picker },
                             )
                             Tab.Account -> AccountScreen(repo)
                             Tab.Settings -> SettingsScreen(
@@ -152,7 +157,13 @@ fun ZyneApp(vm: ZyneViewModel) {
 
         // Dialog berada di luar area yang dikaburkan.
         when (val d = dialog) {
-            is DialogKind.GameDetail -> GameDialog(repo, d.game, onDismiss = { dialog = null })
+            is DialogKind.GameDetail -> GameDialog(
+                repo, d.game,
+                onEditKeymap = { dialog = DialogKind.Keymap(d.game) },
+                onDismiss = { dialog = null },
+            )
+            is DialogKind.Keymap -> KeymapDialog(repo, d.game, onDismiss = { dialog = DialogKind.GameDetail(d.game) })
+            DialogKind.Picker -> AppPickerDialog(repo, onDismiss = { dialog = null })
             DialogKind.Input -> InputSettingsDialog(
                 repo = repo,
                 onLockedTap = { dialog = DialogKind.PremiumNotice },

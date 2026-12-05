@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import app.zyne.mouse.data.Links
+import app.zyne.mouse.input.ShizukuInput
+import androidx.compose.ui.unit.dp
 import app.zyne.mouse.data.ZyneRepository
 import app.zyne.mouse.ui.components.ListRow
 import app.zyne.mouse.ui.components.StatChip
@@ -52,6 +54,8 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val service by repo.service.collectAsState()
+    val engine by repo.engine.collectAsState()
+    val sessionActive by repo.sessionActive.collectAsState()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -85,15 +89,51 @@ fun SettingsScreen(
                 modifier = Modifier.padding(vertical = ZyneSpace.sm),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ZyneSpace.md)) {
-                StatChip("PID", service.pid.toString(), Modifier.weight(1f))
-                StatChip("UID", service.uid.toString(), Modifier.weight(1f))
-                StatChip("VER", service.version, Modifier.weight(1f))
+                StatChip("UID", if (service.uid >= 0) service.uid.toString() else "-", Modifier.weight(1f))
+                StatChip("SHIZUKU", service.version, Modifier.weight(1f))
+                StatChip("SESI", if (sessionActive) "Aktif" else "Idle", Modifier.weight(1f))
             }
+            if (sessionActive) {
+                ZButton(text = "Hentikan sesi", primary = false, onClick = { repo.stopSession() })
+            }
+        }
+
+        ZCard(title = "Mesin input") {
+            EngineRow("Shizuku terpasang", engine.installed)
+            EngineRow("Shizuku berjalan", engine.alive)
+            EngineRow("Izin Shizuku untuk Zyne Mouse", engine.permission)
+            EngineRow("Tampil di atas app lain", engine.overlay)
+            Row(Modifier.fillMaxWidth().padding(top = ZyneSpace.sm), horizontalArrangement = Arrangement.spacedBy(ZyneSpace.sm)) {
+                ZButton(text = "Buka Shizuku", primary = false, modifier = Modifier.weight(1f), onClick = { ShizukuInput.openShizukuApp(context) })
+                ZButton(
+                    text = "Beri izin Shizuku", modifier = Modifier.weight(1f),
+                    enabled = engine.alive && !engine.permission,
+                    onClick = { ShizukuInput.requestPermission() },
+                )
+            }
+            ZButton(
+                text = "Izinkan tampil di atas app lain",
+                primary = false,
+                enabled = !engine.overlay,
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                },
+            )
             ZText(
-                "Mode contoh: ini proses app, belum helper input.",
+                "Cara: pasang Shizuku, nyalakan Opsi pengembang > Debugging nirkabel, lalu di Shizuku pilih \"Mulai lewat Debugging nirkabel\" dan pasangkan. Kembali ke sini, beri izin, lalu daftarkan game.",
                 style = ZyneType.caption,
-                color = Zyne.colors.warning,
-                modifier = Modifier.padding(top = ZyneSpace.xs),
+                color = Zyne.colors.textMuted,
+                modifier = Modifier.padding(top = ZyneSpace.sm),
+            )
+            ZText(
+                "Saat bermain: Esc jeda atau lanjut, F10 selesai. Bisa juga dihentikan dari notifikasi.",
+                style = ZyneType.caption,
+                color = Zyne.colors.textMuted,
             )
         }
 
@@ -112,5 +152,13 @@ fun SettingsScreen(
             ListRow("Discord", enabled = Links.DISCORD.isNotBlank(), onClick = { openLink(Links.DISCORD) })
             ListRow("TikTok", enabled = Links.TIKTOK.isNotBlank(), onClick = { openLink(Links.TIKTOK) })
         }
+    }
+}
+
+@Composable
+private fun EngineRow(label: String, ok: Boolean) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        ZText(label, style = ZyneType.body)
+        StatusChip(if (ok) "Siap" else "Belum", ok = ok)
     }
 }

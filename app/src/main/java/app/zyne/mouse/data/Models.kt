@@ -32,10 +32,21 @@ data class Account(
 data class ServiceStatus(
     val connected: Boolean,
     val startedAtMillis: Long,
-    val pid: Int,
     val uid: Int,
     val version: String,
 )
+
+/** Kesiapan mesin input: Shizuku terpasang, berjalan, diizinkan, plus izin tampil di atas app lain. */
+data class EngineStatus(
+    val installed: Boolean = false,
+    val alive: Boolean = false,
+    val permission: Boolean = false,
+    val overlay: Boolean = false,
+) {
+    val ready: Boolean get() = installed && alive && permission && overlay
+}
+
+data class AppInfo(val packageName: String, val label: String)
 
 data class Plan(val months: Int, val priceIdr: Int, val title: String, val badge: String? = null) {
     val perMonthIdr: Int get() = priceIdr / months
