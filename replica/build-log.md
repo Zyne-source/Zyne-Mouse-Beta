@@ -27,3 +27,7 @@ Tanggal build: 2026-12-04. Tidak ada Android SDK atau emulator di lingkungan pem
 ## Aturan kredit (sama dengan rencana server)
 
 1 kredit = 1 peluncuran, dipotong saat mulai, tidak dikembalikan. Diperiksa dulu sebelum dipotong: layanan berjalan, ada mouse atau keyboard terhubung, kredit cukup (premium gratis). Saat server ada, ganti `FakeZyneRepository` dengan implementasi Supabase di balik antarmuka `ZyneRepository`; layar tidak berubah.
+
+## Mesin input (Shizuku)
+- 2026-12-05: selesai dikompilasi (CI hijau). Belum diuji di perangkat: Shizuku UserService, injeksi MotionEvent lewat refleksi InputManager, pointer capture pada overlay. Posisi bawaan Free Fire hanya perkiraan; atur lewat editor tata letak.
+- Risiko diketahui: game bisa menganggap hilang fokus saat overlay fokus; API tersembunyi bisa berubah di Android 16.
