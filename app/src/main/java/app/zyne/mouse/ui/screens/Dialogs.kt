@@ -51,32 +51,6 @@ fun GameDialog(repo: ZyneRepository, game: Game, onEditKeymap: () -> Unit, onDis
     ZyneDialog(title = game.name, onDismiss = onDismiss) {
         ZText(game.packageName, style = ZyneType.caption, color = Zyne.colors.textMuted)
         run {
-            val cost = if (account.isPremium) "Gratis untuk akun premium" else "Memakai ${app.zyne.mouse.data.RealZyneRepository.CREDIT_PER_GAME} kredit, tidak dikembalikan"
-            ZText(cost, style = ZyneType.label, color = Zyne.colors.textMuted)
-            val problem = when {
-                !engine.installed -> "Shizuku belum terpasang (lihat Setelan > Mesin input)."
-                !engine.alive -> "Shizuku belum berjalan."
-                !engine.permission -> "Izin Shizuku belum diberikan."
-                !engine.overlay -> "Izin tampil di atas app lain belum diberikan."
-                !devices.anyConnected -> "Belum ada mouse atau keyboard terhubung."
-                else -> null
-            }
-            ZText(
-                text = problem ?: "Siap. Esc jeda, F10 selesai.",
-                style = ZyneType.label,
-                color = if (problem == null) Zyne.colors.accent else Zyne.colors.warning,
-            )
-            SwipeToStart(
-                label = "Geser untuk main",
-                onComplete = {
-                    repo.startGame(game) { result ->
-                        when (result) {
-                            StartResult.Started -> onDismiss()
-                            is StartResult.Refused -> Toast.makeText(context, result.reason, Toast.LENGTH_LONG).show()
-                        }
-                    }
-                },
-            )
             ZButton(text = "Atur tata letak tombol", primary = false, onClick = onEditKeymap)
             ZButton(text = "Hapus dari daftar", primary = false, onClick = { repo.removeGame(game); onDismiss() })
         }

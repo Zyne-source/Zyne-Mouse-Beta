@@ -104,6 +104,7 @@ fun SettingsScreen(
             EngineRow("Shizuku berjalan", engine.alive)
             EngineRow("Izin Shizuku untuk Zyne Mouse", engine.permission)
             EngineRow("Tampil di atas app lain", engine.overlay)
+            EngineRow("Akses penggunaan (berhenti otomatis)", engine.usage)
             Row(Modifier.fillMaxWidth().padding(top = ZyneSpace.sm), horizontalArrangement = Arrangement.spacedBy(ZyneSpace.sm)) {
                 ZButton(text = "Buka Shizuku", primary = false, modifier = Modifier.weight(1f), onClick = { ShizukuInput.openShizukuApp(context) })
                 ZButton(
@@ -140,6 +141,29 @@ fun SettingsScreen(
 
         var diag by remember { androidx.compose.runtime.mutableStateOf("") }
         ZCard(title = "Diagnostik") {
+            ZButton(
+                text = "Beri akses penggunaan",
+                primary = false,
+                enabled = !engine.usage,
+                onClick = { runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+            )
+            val input by repo.inputSettings.collectAsState()
+            ZText("Mode overlay (uji layar hitam)", style = ZyneType.label, color = Zyne.colors.textMuted)
+            app.zyne.mouse.ui.components.Segmented(
+                options = listOf(
+                    app.zyne.mouse.ui.components.SegmentOption("Tanpa"),
+                    app.zyne.mouse.ui.components.SegmentOption("Tak fokus"),
+                    app.zyne.mouse.ui.components.SegmentOption("Fokus penuh"),
+                ),
+                selectedIndex = input.overlayMode,
+                onSelect = { i -> repo.updateInput { it.copy(overlayMode = i) } },
+                onLockedTap = {},
+            )
+            ZText(
+                "Kalau game: Tanpa = hanya suntik sentuhan, Tak fokus = overlay tidak mengambil fokus (mouse belum tertangkap), Fokus penuh = cara lengkap.",
+                style = ZyneType.caption,
+                color = Zyne.colors.textMuted,
+            )
             ZText(
                 "Kalau game tidak bisa dimulai, jalankan ini lalu kirim hasilnya.",
                 style = ZyneType.caption,

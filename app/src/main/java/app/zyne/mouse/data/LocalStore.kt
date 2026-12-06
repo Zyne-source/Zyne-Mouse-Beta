@@ -22,6 +22,10 @@ class LocalStore(context: Context) {
         get() = p.getBoolean("premium", false)
         set(v) = p.edit().putBoolean("premium", v).apply()
 
+    var overlayMode: Int
+        get() = p.getInt("overlay_mode", 2)
+        set(v) = p.edit().putInt("overlay_mode", v).apply()
+
     fun games(): List<Game> {
         val arr = runCatching { JSONArray(p.getString("games", "[]")) }.getOrDefault(JSONArray())
         return (0 until arr.length()).map {

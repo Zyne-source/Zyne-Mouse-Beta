@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Satu sesi bermain: meluncurkan game dan menyalakan lapisan kontrol. */
 object InputSession {
-    class Pending(val keymap: Keymap, val input: InputSettings, val service: IInputService)
+    class Pending(val keymap: Keymap, val input: InputSettings, val service: IInputService, val gamePackage: String)
 
     @Volatile var pending: Pending? = null
         private set
@@ -25,7 +25,7 @@ object InputSession {
         val app = context.applicationContext
         val launch = app.packageManager.getLaunchIntentForPackage(game.packageName) ?: return false
         appContext = app
-        pending = Pending(keymap, input, service)
+        pending = Pending(keymap, input, service, game.packageName)
         _active.value = true
         app.startForegroundService(Intent(app, InputOverlayService::class.java))
         app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

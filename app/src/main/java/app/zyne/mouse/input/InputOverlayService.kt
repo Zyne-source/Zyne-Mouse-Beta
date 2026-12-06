@@ -26,6 +26,47 @@ import app.zyne.mouse.data.InputSettings
 class InputOverlayService : Service() {
     private var view: OverlayView? = null
     private var wm: WindowManager? = null
+    private val h = Handler(Looper.getMainLooper())
+    private var startedAt = 0L
+    private var awayCount = 0
+
+    /** Berhenti otomatis kalau game sudah tidak di depan (butuh akses penggunaan). */
+    private val tick = object : Runnable {
+        override fun run() {
+            val s = InputSession.pending ?: return
+            if (hasUsage() && System.currentTimeMillis() - startedAt > 15_000) {
+                val fg = foregroundPackage()
+                if (fg == s.gamePackage) awayCount = 0
+                else if (fg != null && fg != "com.android.systemui") awayCount++
+                if (awayCount >= 3) {
+                    InputSession.end()
+                    return
+                }
+            }
+            h.postDelayed(this, 1000)
+        }
+    }
+
+    private fun hasUsage(): Boolean = try {
+        val ops = getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        ops.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName) ==
+            android.app.AppOpsManager.MODE_ALLOWED
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun foregroundPackage(): String? {
+        val usm = getSystemService(android.app.usage.UsageStatsManager::class.java) ?: return null
+        val now = System.currentTimeMillis()
+        val ev = usm.queryEvents(now - 60_000, now)
+        val e = android.app.usage.UsageEvents.Event()
+        var pkg: String? = null
+        while (ev.hasNextEvent()) {
+            ev.getNextEvent(e)
+            if (e.eventType == android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED) pkg = e.packageName
+        }
+        return pkg
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -40,7 +81,11 @@ class InputOverlayService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (view == null) addOverlay(s)
+        if (view == null && s.input.overlayMode != 0) addOverlay(s)
+        startedAt = System.currentTimeMillis()
+        awayCount = 0
+        h.removeCallbacks(tick)
+        h.postDelayed(tick, 1000)
         return START_NOT_STICKY
     }
 
@@ -83,7 +128,8 @@ class InputOverlayService : Service() {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             // Tak tersentuh: sentuhan hasil suntikan menembus ke game. Tetap fokus agar menerima keyboard dan mouse.
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+            (if (s.input.overlayMode == 1) WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE else 0) or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
@@ -97,6 +143,7 @@ class InputOverlayService : Service() {
     }
 
     override fun onDestroy() {
+        h.removeCallbacks(tick)
         view?.let { v ->
             v.shutdown()
             runCatching { wm?.removeView(v) }
@@ -156,7 +203,7 @@ private class OverlayView(
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (hasWindowFocus && !paused) requestPointerCapture()
+        if (hasWindowFocus && !paused && input.overlayMode == 2) requestPointerCapture()
     }
 
     override fun onPointerCaptureChange(hasCapture: Boolean) {
@@ -175,7 +222,7 @@ private class OverlayView(
         if (paused) {
             engine.releaseAll()
             releasePointerCapture()
-        } else {
+        } else if (input.overlayMode == 2) {
             requestPointerCapture()
         }
         invalidate()

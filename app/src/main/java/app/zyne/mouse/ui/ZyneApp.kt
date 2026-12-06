@@ -145,6 +145,13 @@ fun ZyneApp(vm: ZyneViewModel) {
                             Tab.Main -> HomeScreen(
                                 repo = repo,
                                 onOpenGame = { dialog = DialogKind.GameDetail(it) },
+                                onStart = { g ->
+                                    repo.startGame(g) { r ->
+                                        if (r is app.zyne.mouse.data.StartResult.Refused) {
+                                            Toast.makeText(context, r.reason, Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                },
                                 onAddGame = { dialog = DialogKind.Picker },
                             )
                             Tab.Account -> AccountScreen(repo)

@@ -64,7 +64,7 @@ class RealZyneRepository(
 
     override val sessionActive: StateFlow<Boolean> = InputSession.active
 
-    private val _input = MutableStateFlow(InputSettings())
+    private val _input = MutableStateFlow(InputSettings(overlayMode = store.overlayMode))
     override val inputSettings = _input.asStateFlow()
 
     private val _graphics = MutableStateFlow(GraphicsSettings())
@@ -85,6 +85,7 @@ class RealZyneRepository(
             alive = ShizukuInput.isAlive(),
             permission = ShizukuInput.isAlive() && ShizukuInput.hasPermission(),
             overlay = Settings.canDrawOverlays(context),
+            usage = hasUsageAccess(),
         )
         _engine.value = e
         val connected = e.alive && e.permission
@@ -96,6 +97,14 @@ class RealZyneRepository(
                 version = if (connected) ShizukuInput.serverVersion().toString() else "-",
             )
         }
+    }
+
+    private fun hasUsageAccess(): Boolean = try {
+        val ops = context.getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        ops.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), context.packageName) ==
+            android.app.AppOpsManager.MODE_ALLOWED
+    } catch (_: Throwable) {
+        false
     }
 
     override fun installedApps(): List<AppInfo> {
@@ -139,7 +148,6 @@ class RealZyneRepository(
             !e.overlay -> return refuse("Izinkan Zyne Mouse tampil di atas app lain.")
             !devices.value.anyConnected -> return refuse("Hubungkan mouse atau keyboard dulu.")
             !acc.isPremium && acc.credits < CREDIT_PER_GAME -> return refuse("Kredit kurang (butuh $CREDIT_PER_GAME). Tonton iklan atau ambil premium.")
-            repoKeymapEmpty(game) -> return refuse("Tata letak masih kosong. Buka Atur tombol, lalu pakai contoh atau tambah titik.")
             context.packageManager.getLaunchIntentForPackage(game.packageName) == null ->
                 return refuse("Game tidak ditemukan di perangkat.")
         }
@@ -180,7 +188,10 @@ class RealZyneRepository(
         store.premium = true
     }
 
-    override fun updateInput(transform: (InputSettings) -> InputSettings) = _input.update(transform)
+    override fun updateInput(transform: (InputSettings) -> InputSettings) {
+        _input.update(transform)
+        store.overlayMode = _input.value.overlayMode
+    }
     override fun resetInput() { _input.value = InputSettings() }
     override fun updateGraphics(transform: (GraphicsSettings) -> GraphicsSettings) = _graphics.update(transform)
     override fun resetGraphics() { _graphics.value = GraphicsSettings() }

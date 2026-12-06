@@ -10,6 +10,8 @@ data class InputSettings(
     val priority: Int = 0,
     val showCoordinates: Boolean = false,
     val showTouches: Boolean = false,
+    /** 0 = tanpa overlay, 1 = overlay tidak mengambil fokus, 2 = overlay fokus dan tangkap mouse. */
+    val overlayMode: Int = 2,
 )
 
 data class GraphicsSettings(
@@ -42,6 +44,7 @@ data class EngineStatus(
     val alive: Boolean = false,
     val permission: Boolean = false,
     val overlay: Boolean = false,
+    val usage: Boolean = false,
 ) {
     val ready: Boolean get() = installed && alive && permission && overlay
 }

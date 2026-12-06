@@ -42,7 +42,7 @@ import app.zyne.mouse.ui.theme.ZyneType
 
 /** S01: daftar game dan status perangkat. */
 @Composable
-fun HomeScreen(repo: ZyneRepository, onOpenGame: (Game) -> Unit, onAddGame: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(repo: ZyneRepository, onOpenGame: (Game) -> Unit, onStart: (Game) -> Unit, onAddGame: () -> Unit, modifier: Modifier = Modifier) {
     val games by repo.games.collectAsState()
     val devices by repo.devices.collectAsState()
 
@@ -73,7 +73,7 @@ fun HomeScreen(repo: ZyneRepository, onOpenGame: (Game) -> Unit, onAddGame: () -
         } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(ZyneSpace.cardGap)) {
                 items(games, key = { it.packageName }) { game ->
-                    GameCard(game = game, onClick = { onOpenGame(game) })
+                    GameCard(game = game, onStart = { onStart(game) }, onOptions = { onOpenGame(game) })
                 }
             }
         }
@@ -106,15 +106,14 @@ private fun DevicePill(name: String, connected: Boolean) {
 }
 
 @Composable
-private fun GameCard(game: Game, onClick: () -> Unit) {
+private fun GameCard(game: Game, onStart: () -> Unit, onOptions: () -> Unit) {
     val shape = ZyneShape(ZyneRadius.card)
     val context = androidx.compose.ui.platform.LocalContext.current
     val icon = remember(game.packageName) { loadAppIcon(context, game.packageName) }
     Row(
         modifier = Modifier
             .width(360.dp)
-            .zClickable(shape, label = "Buka ${game.name}", onClick = onClick)
-            .background(Zyne.colors.accentContainer)
+            .background(Zyne.colors.accentContainer, shape)
             .padding(ZyneSpace.lg),
         horizontalArrangement = Arrangement.spacedBy(ZyneSpace.lg),
     ) {
@@ -131,10 +130,20 @@ private fun GameCard(game: Game, onClick: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(ZyneSpace.xs), modifier = Modifier.weight(1f)) {
             ZText(game.name, style = ZyneType.display, maxLines = 1)
             ZText("Atur tombol sendiri", style = ZyneType.label, color = Zyne.colors.textMuted)
-            Box(
-                modifier = Modifier.padding(top = ZyneSpace.sm).fillMaxWidth().height(36.dp).background(Zyne.colors.accent),
-                contentAlignment = Alignment.Center,
-            ) { ZText("Buka", style = ZyneType.label, color = Zyne.colors.onAccent) }
+            Row(Modifier.padding(top = ZyneSpace.sm).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ZyneSpace.sm)) {
+                Box(
+                    modifier = Modifier.weight(1f).height(40.dp)
+                        .zClickable(ZyneShape(ZyneRadius.chip), label = "Main ${game.name}", onClick = onStart)
+                        .background(Zyne.colors.accent),
+                    contentAlignment = Alignment.Center,
+                ) { ZText("Main", style = ZyneType.label, color = Zyne.colors.onAccent) }
+                Box(
+                    modifier = Modifier.height(40.dp).width(72.dp)
+                        .zClickable(ZyneShape(ZyneRadius.chip), label = "Opsi ${game.name}", onClick = onOptions)
+                        .background(Zyne.colors.surface),
+                    contentAlignment = Alignment.Center,
+                ) { ZText("Atur", style = ZyneType.label) }
+            }
         }
     }
 }
