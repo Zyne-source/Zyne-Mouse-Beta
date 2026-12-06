@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.remember
@@ -140,7 +141,7 @@ private fun GameCard(game: Game, onClick: () -> Unit) {
 
 private fun loadAppIcon(context: android.content.Context, pkg: String): androidx.compose.ui.graphics.ImageBitmap? = try {
     val d = context.packageManager.getApplicationIcon(pkg)
-    val bmp = androidx.core.graphics.drawable.toBitmap(d, 256, 256)
+    val bmp = d.toBitmap(256, 256)
     bmp.asImageBitmap()
 } catch (_: Throwable) {
     null
