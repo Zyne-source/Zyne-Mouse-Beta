@@ -82,37 +82,29 @@ object ShizukuInput {
         callbacks.forEach { it(result) }
     }
 
-    /** Memberi helper input yang siap pakai (mengikatnya dulu kalau belum). Hasil null berarti gagal. */
+    /** Memberi penyuntik yang siap pakai. Hasil null berarti gagal; alasannya di lastError. */
     fun withService(context: Context, callback: (IInputService?) -> Unit) {
         val current = service
-        if (current != null && current.asBinder().pingBinder()) {
+        if (current != null) {
             callback(current)
             return
         }
-        waiting.add(callback)
-        if (binding) return
-        binding = true
         try {
-            val args = Shizuku.UserServiceArgs(ComponentName(context.packageName, InputUserService::class.java.name))
-                .processNameSuffix("input")
-                .daemon(false)
-                .debuggable(false)
-                .version(1)
-            Shizuku.bindUserService(args, connection)
-        } catch (t: Throwable) {
-            binding = false
-            lastError = "bind: ${t.javaClass.simpleName} ${t.message}"
-            flush(null)
-            return
-        }
-        main.postDelayed({
-            if (binding && waiting.isNotEmpty()) {
-                binding = false
-                lastError = "helper tidak merespons dalam 10 detik"
-                flush(null)
+            val inj = DirectInjector()
+            val d = inj.diag()
+            if (d.isNotEmpty()) {
+                lastError = d
+                callback(null)
+            } else {
+                service = inj
+                lastError = ""
+                callback(inj)
             }
-        }, 10_000)
+        } catch (t: Throwable) {
+            lastError = t.javaClass.simpleName + ": " + (t.message ?: "")
+            callback(null)
+        }
     }
 
-    val serviceBound: Boolean get() = service?.asBinder()?.pingBinder() == true
+    val serviceBound: Boolean get() = service != null
 }
