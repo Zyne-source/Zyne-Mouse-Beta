@@ -157,7 +157,7 @@ class RealZyneRepository(
                 return@withService
             }
             // Semua pemeriksaan lolos dan helper siap: 1 kredit dipakai, tidak dikembalikan.
-            val ok = InputSession.begin(context, game, keymap(game.packageName), _input.value, svc)
+            val ok = InputSession.begin(context, game, keymap(game.packageName), _input.value, svc) { km -> store.saveKeymap(game.packageName, km) }
             if (!ok) {
                 refuse("Game gagal diluncurkan.")
                 return@withService

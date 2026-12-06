@@ -5,12 +5,22 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Satu titik di layar game. xPct dan yPct adalah persen lebar dan tinggi layar (0..100). */
+/** Jenis kontrol: joystick (WASD), look (tombol pindah mode kamera), fire (klik kiri), scope (klik kanan), key (satu tombol). */
+fun typeFor(id: String) = when (id) {
+    "joystick" -> "joystick"
+    "camera" -> "look"
+    "fire" -> "fire"
+    "scope" -> "scope"
+    else -> "key"
+}
+
 data class ControlPoint(
     val id: String,
     val label: String,
     val keyCode: Int?,
     val xPct: Float,
     val yPct: Float,
+    val type: String = typeFor(id),
 )
 
 data class Keymap(
@@ -18,6 +28,7 @@ data class Keymap(
     val sensitivity: Float = 1.6f,
     val joystickRadiusPct: Float = 12f,
     val showMarkers: Boolean = true,
+    val cursorSpeed: Float = 1.4f,
 ) {
     fun point(id: String): ControlPoint? = points.firstOrNull { it.id == id }
 
@@ -25,10 +36,10 @@ data class Keymap(
         val arr = JSONArray()
         points.forEach {
             arr.put(JSONObject().put("id", it.id).put("label", it.label).put("key", it.keyCode ?: -1)
-                .put("x", it.xPct.toDouble()).put("y", it.yPct.toDouble()))
+                .put("x", it.xPct.toDouble()).put("y", it.yPct.toDouble()).put("type", it.type))
         }
         return JSONObject().put("points", arr).put("sens", sensitivity.toDouble())
-            .put("joy", joystickRadiusPct.toDouble()).put("markers", showMarkers).toString()
+            .put("joy", joystickRadiusPct.toDouble()).put("markers", showMarkers).put("cs", cursorSpeed.toDouble()).toString()
     }
 
     companion object {
@@ -46,9 +57,9 @@ data class Keymap(
                     val p = arr.getJSONObject(it)
                     val key = p.getInt("key")
                     ControlPoint(p.getString("id"), p.getString("label"), if (key < 0) null else key,
-                        p.getDouble("x").toFloat(), p.getDouble("y").toFloat())
+                        p.getDouble("x").toFloat(), p.getDouble("y").toFloat(), p.optString("type", typeFor(p.getString("id"))))
                 }
-                Keymap(list, o.getDouble("sens").toFloat(), o.getDouble("joy").toFloat(), o.optBoolean("markers", true))
+                Keymap(list, o.getDouble("sens").toFloat(), o.getDouble("joy").toFloat(), o.optBoolean("markers", true), o.optDouble("cs", 1.4).toFloat())
             } catch (_: Exception) {
                 null
             }
@@ -65,7 +76,7 @@ data class Keymap(
         fun example() = Keymap(
             points = listOf(
                 ControlPoint(JOYSTICK, "Joystick (W A S D)", null, 14f, 68f),
-                ControlPoint(CAMERA, "Pusat kamera (gerak mouse)", null, 68f, 42f),
+                ControlPoint(CAMERA, "Kamera / FPS Look (Tab)", KeyEvent.KEYCODE_TAB, 68f, 42f),
                 ControlPoint(FIRE, "Tembak (klik kiri)", null, 86f, 62f),
                 ControlPoint(SCOPE, "Bidik (klik kanan)", null, 78f, 45f),
                 ControlPoint("jump", "Lompat (Spasi)", KeyEvent.KEYCODE_SPACE, 92f, 80f),

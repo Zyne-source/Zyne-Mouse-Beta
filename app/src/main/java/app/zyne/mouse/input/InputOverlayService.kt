@@ -26,6 +26,14 @@ import app.zyne.mouse.data.InputSettings
 class InputOverlayService : Service() {
     private var view: OverlayView? = null
     private var wm: WindowManager? = null
+    private var params: WindowManager.LayoutParams? = null
+
+    private fun applyTouchable(touchable: Boolean) {
+        val lp = params ?: return
+        val v = view ?: return
+        lp.flags = if (touchable) lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv() else lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        runCatching { wm?.updateViewLayout(v, lp) }
+    }
     private val h = Handler(Looper.getMainLooper())
     private var startedAt = 0L
     private var awayCount = 0
@@ -119,10 +127,10 @@ class InputOverlayService : Service() {
             @Suppress("DEPRECATION") manager.defaultDisplay.getRealMetrics(m)
             m.widthPixels to m.heightPixels
         }
-        val engine = InputEngine(s.keymap, w, h, Handler(Looper.getMainLooper())) { a, id, x, y ->
+        val sink: (Int, Int, Float, Float) -> Unit = { a, id, x, y ->
             try { s.service.touch(a, id, x, y) } catch (_: Throwable) {}
         }
-        val v = OverlayView(this, engine, s.keymap, s.input, w, h) { InputSession.end() }
+        val v: OverlayView = OverlayView(this, s, w, h, sink, { InputSession.end() }) { touchable -> applyTouchable(touchable) }
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -140,6 +148,7 @@ class InputOverlayService : Service() {
         }
         manager.addView(v, lp)
         view = v
+        params = lp
     }
 
     override fun onDestroy() {
@@ -160,105 +169,3 @@ class InputOverlayService : Service() {
     }
 }
 
-private class OverlayView(
-    context: Context,
-    private val engine: InputEngine,
-    private val keymap: Keymap,
-    private val input: InputSettings,
-    private val w: Int,
-    private val h: Int,
-    private val onEnd: () -> Unit,
-) : View(context) {
-    private var paused = false
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.argb(200, 34, 239, 167)
-    }
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(230, 255, 255, 255); textSize = 26f; textAlign = Paint.Align.CENTER
-    }
-    private val banner = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(220, 12, 104, 72); textSize = 34f; textAlign = Paint.Align.CENTER
-    }
-
-    init {
-        isFocusable = true
-        isFocusableInTouchMode = true
-        setOnCapturedPointerListener { _, ev ->
-            if (ev.source and android.view.InputDevice.SOURCE_MOUSE_RELATIVE != 0 ||
-                ev.source and android.view.InputDevice.SOURCE_MOUSE != 0
-            ) {
-                if (ev.actionMasked == MotionEvent.ACTION_MOVE || ev.actionMasked == MotionEvent.ACTION_HOVER_MOVE) {
-                    engine.onMouseMove(ev.x, ev.y)
-                }
-                engine.onButtons(ev.buttonState)
-            }
-            true
-        }
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        requestFocus()
-    }
-
-    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
-        super.onWindowFocusChanged(hasWindowFocus)
-        if (hasWindowFocus && !paused && input.overlayMode == 2) requestPointerCapture()
-    }
-
-    override fun onPointerCaptureChange(hasCapture: Boolean) {
-        super.onPointerCaptureChange(hasCapture)
-        if (!hasCapture) engine.releaseAll()
-        invalidate()
-    }
-
-    fun shutdown() {
-        engine.releaseAll()
-        releasePointerCapture()
-    }
-
-    private fun togglePause() {
-        paused = !paused
-        if (paused) {
-            engine.releaseAll()
-            releasePointerCapture()
-        } else if (input.overlayMode == 2) {
-            requestPointerCapture()
-        }
-        invalidate()
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) togglePause()
-            return true
-        }
-        if (event.keyCode == KeyEvent.KEYCODE_F10) {
-            if (event.action == KeyEvent.ACTION_DOWN) onEnd()
-            return true
-        }
-        if (paused) return super.dispatchKeyEvent(event)
-        return engine.onKey(event) || super.dispatchKeyEvent(event)
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        if (paused) {
-            canvas.drawText("Jeda. Tekan Esc untuk lanjut, F10 untuk selesai.", w / 2f, 60f, banner)
-        }
-        if (!keymap.showMarkers && !paused) return
-        keymap.points.forEach {
-            val x = it.xPct / 100f * w
-            val y = it.yPct / 100f * h
-            canvas.drawCircle(x, y, 26f, ring)
-            canvas.drawText(shortLabel(it), x, y + 9f, text)
-        }
-    }
-
-    private fun shortLabel(p: ControlPoint): String = when (p.id) {
-        Keymap.JOYSTICK -> "WASD"
-        Keymap.CAMERA -> "Kamera"
-        Keymap.FIRE -> "Klik"
-        Keymap.SCOPE -> "Klik2"
-        else -> p.keyCode?.let { KeyEvent.keyCodeToString(it).removePrefix("KEYCODE_") } ?: p.id
-    }
-}
