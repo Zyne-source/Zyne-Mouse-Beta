@@ -78,6 +78,7 @@ fun KeymapDialog(repo: ZyneRepository, game: Game, onDismiss: () -> Unit) {
             checked = km.showMarkers,
             onCheckedChange = { update(km.copy(showMarkers = it)) },
         )
+        if (km.points.isEmpty()) ZText("Tata letak masih kosong. Pakai contoh di bawah, atau tunggu editor langsung di atas game (segera).", style = ZyneType.caption, color = Zyne.colors.warning)
         km.points.forEach { p ->
             ListRow(p.label, value = "${p.xPct.roundToInt()}%, ${p.yPct.roundToInt()}%", onClick = { open = if (open == p.id) null else p.id })
             if (open == p.id) {
@@ -95,6 +96,7 @@ fun KeymapDialog(repo: ZyneRepository, game: Game, onDismiss: () -> Unit) {
                 }
             }
         }
-        ZButton(text = "Pulihkan bawaan", primary = false, onClick = { update(Keymap.freeFireDefault()) })
+        ZButton(text = "Pakai contoh tata letak", primary = false, onClick = { update(Keymap.example()) })
+        ZButton(text = "Kosongkan tata letak", primary = false, onClick = { update(Keymap.empty()) })
     }
 }

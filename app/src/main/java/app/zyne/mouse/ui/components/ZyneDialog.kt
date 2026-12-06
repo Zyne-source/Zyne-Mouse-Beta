@@ -28,6 +28,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.zyne.mouse.ui.theme.Zyne
 import app.zyne.mouse.ui.theme.ZyneRadius
+import app.zyne.mouse.ui.theme.ZyneShape
 import app.zyne.mouse.ui.theme.ZyneSpace
 import app.zyne.mouse.ui.theme.dialogEnter
 import app.zyne.mouse.ui.theme.rememberReduceMotion
@@ -58,7 +59,7 @@ fun ZyneDialog(
                         .widthIn(max = 620.dp)
                         .fillMaxWidth(0.775f)
                         .fillMaxHeight(0.92f)
-                        .clip(RoundedCornerShape(ZyneRadius.dialog))
+                        .clip(ZyneShape(ZyneRadius.dialog))
                         .background(Zyne.colors.surface)
                         .semantics { contentDescription = title }
                         .padding(ZyneSpace.xl)

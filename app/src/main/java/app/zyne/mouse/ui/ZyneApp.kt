@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -57,6 +59,8 @@ import app.zyne.mouse.ui.screens.PremiumNoticeDialog
 import app.zyne.mouse.ui.screens.SettingsScreen
 import app.zyne.mouse.ui.theme.Zyne
 import app.zyne.mouse.ui.theme.ZyneMotion
+import app.zyne.mouse.ui.theme.ZyneRadius
+import app.zyne.mouse.ui.theme.ZyneShape
 import app.zyne.mouse.ui.theme.ZyneSpace
 import app.zyne.mouse.ui.theme.ZyneType
 import app.zyne.mouse.ui.theme.rememberReduceMotion
@@ -97,12 +101,14 @@ fun ZyneApp(vm: ZyneViewModel) {
     )
 
     Box(Modifier.fillMaxSize().background(Zyne.colors.bg)) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
                 .zyneBlur(backdropBlur),
         ) {
+            NavRail(selected = tab, onSelect = { tab = it })
+            Column(Modifier.weight(1f).fillMaxSize()) {
             Header(
                 credits = account.credits,
                 cap = account.creditCap,
@@ -152,7 +158,7 @@ fun ZyneApp(vm: ZyneViewModel) {
                 }
             }
 
-            TabBar(selected = tab, onSelect = { tab = it })
+            }
         }
 
         // Dialog berada di luar area yang dikaburkan.
@@ -197,21 +203,16 @@ private fun Header(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ZyneSpace.sm)) {
-            Box(
-                Modifier.size(32.dp).clip(CircleShape).background(Zyne.colors.accentContainer),
-                contentAlignment = Alignment.Center,
-            ) { ZText("Z", style = ZyneType.title, color = Zyne.colors.accent) }
-            ZText("Zyne Mouse", style = ZyneType.title, color = Zyne.colors.textMuted)
-        }
+        ZText("Zyne Mouse", style = ZyneType.title, color = Zyne.colors.textMuted)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ZyneSpace.sm)) {
             Pill(
-                container = Zyne.colors.primaryContainer,
+                container = Zyne.colors.amberContainer,
                 description = if (premium) "Kredit tanpa batas" else "Kredit $credits dari $cap",
             ) {
                 ZText(
                     if (premium) "Kredit tanpa batas" else "Kredit $credits / $cap",
                     style = ZyneType.label,
+                    color = Zyne.colors.amber,
                 )
             }
             Pill(
@@ -229,32 +230,30 @@ private fun Header(
 }
 
 @Composable
-private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(48.dp).background(Zyne.colors.surface)) {
+private fun NavRail(selected: Tab, onSelect: (Tab) -> Unit) {
+    Column(
+        modifier = Modifier.width(72.dp).fillMaxHeight().background(Zyne.colors.surfaceInset),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ZyneSpace.xs),
+    ) {
+        Box(
+            Modifier.padding(vertical = ZyneSpace.md).size(38.dp).clip(ZyneShape(ZyneRadius.chip)).background(Zyne.colors.accent),
+            contentAlignment = Alignment.Center,
+        ) { ZText("Z", style = ZyneType.display, color = Zyne.colors.onAccent) }
         Tab.entries.forEach { tab ->
             val isSelected = tab == selected
-            Row(
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .height(56.dp)
                     .focusRing(androidx.compose.ui.graphics.RectangleShape)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(tab) })
-                    .background(if (isSelected) Zyne.colors.primaryContainer else Zyne.colors.surface),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                    .background(if (isSelected) Zyne.colors.accentContainer else Zyne.colors.surfaceInset),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                Icon(
-                    tab.icon,
-                    contentDescription = null,
-                    tint = if (isSelected) Zyne.colors.text else Zyne.colors.textMuted,
-                    modifier = Modifier.size(20.dp),
-                )
-                ZText(
-                    tab.label,
-                    style = ZyneType.label,
-                    color = if (isSelected) Zyne.colors.text else Zyne.colors.textMuted,
-                    modifier = Modifier.padding(start = ZyneSpace.sm),
-                )
+                Icon(tab.icon, contentDescription = null, tint = if (isSelected) Zyne.colors.accent else Zyne.colors.textMuted, modifier = Modifier.size(20.dp))
+                ZText(tab.label, style = ZyneType.caption, color = if (isSelected) Zyne.colors.text else Zyne.colors.textMuted)
             }
         }
     }

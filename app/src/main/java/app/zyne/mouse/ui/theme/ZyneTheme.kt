@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -34,21 +35,23 @@ import androidx.compose.ui.unit.sp
 // Nilai berasal dari replica/design/tokens.json. Ganti nilai lewat replica-brand, bukan di komponen.
 @Immutable
 data class ZyneColors(
-    val bg: Color = Color(0xFF0F1515),
-    val surface: Color = Color(0xFF181E1E),
-    val surfaceInset: Color = Color(0xFF131919),
-    val border: Color = Color(0xFF3D4948),
-    val text: Color = Color(0xFFF2F5F4),
-    val textMuted: Color = Color(0xFF8B9291),
-    val textDisabled: Color = Color(0xFF6B7372),
-    val accent: Color = Color(0xFF22EFA7),
-    val onAccent: Color = Color(0xFF0F1515),
-    val primaryContainer: Color = Color(0xFF0C6848),
-    val accentContainer: Color = Color(0xFF204E41),
-    val statusOkBg: Color = Color(0xFF123A2E),
-    val statusOkText: Color = Color(0xFF22EFA7),
-    val danger: Color = Color(0xFFFF6B6B),
-    val warning: Color = Color(0xFFF5C542),
+    val bg: Color = Color(0xFF0A0C14),
+    val surface: Color = Color(0xFF171B2A),
+    val surfaceInset: Color = Color(0xFF10131E),
+    val border: Color = Color(0xFF2A2F45),
+    val text: Color = Color(0xFFECEEFA),
+    val textMuted: Color = Color(0xFF9AA0BB),
+    val textDisabled: Color = Color(0xFF7A8099),
+    val accent: Color = Color(0xFF8B7CFF),
+    val onAccent: Color = Color(0xFF0A0C14),
+    val amber: Color = Color(0xFFFFB347),
+    val amberContainer: Color = Color(0xFF33260F),
+    val primaryContainer: Color = Color(0xFF3B3290),
+    val accentContainer: Color = Color(0xFF241F55),
+    val statusOkBg: Color = Color(0xFF123A2A),
+    val statusOkText: Color = Color(0xFF4ADE80),
+    val danger: Color = Color(0xFFFF7D8D),
+    val warning: Color = Color(0xFFFFB347),
     val scrim: Color = Color(0x8C000000),
 )
 
@@ -73,7 +76,7 @@ object ZyneSpace {
 }
 
 object ZyneRadius {
-    val pill = 999.dp
+    val pill = 6.dp
     val chip = 14.dp
     val button = 18.dp
     val card = 15.dp
@@ -100,10 +103,13 @@ object ZyneMotion {
     const val SLIDE_OFFSET_PX = 24
 }
 
+/** Bentuk khas Zyne: dua sudut dipotong miring (kiri atas dan kanan bawah). */
+fun ZyneShape(r: Dp): CutCornerShape = CutCornerShape(topStart = r * 0.7f, topEnd = 0.dp, bottomEnd = r * 0.7f, bottomStart = 0.dp)
+
 private val ZyneShapes = Shapes(
-    small = RoundedCornerShape(ZyneRadius.chip),
-    medium = RoundedCornerShape(ZyneRadius.card),
-    large = RoundedCornerShape(ZyneRadius.dialog),
+    small = ZyneShape(ZyneRadius.chip),
+    medium = ZyneShape(ZyneRadius.card),
+    large = ZyneShape(ZyneRadius.dialog),
 )
 
 @Composable

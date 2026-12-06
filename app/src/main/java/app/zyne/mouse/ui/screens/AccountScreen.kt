@@ -44,6 +44,7 @@ import app.zyne.mouse.ui.components.ZText
 import app.zyne.mouse.ui.components.zClickable
 import app.zyne.mouse.ui.theme.Zyne
 import app.zyne.mouse.ui.theme.ZyneRadius
+import app.zyne.mouse.ui.theme.ZyneShape
 import app.zyne.mouse.ui.theme.ZyneSpace
 import app.zyne.mouse.ui.theme.ZyneType
 import java.text.NumberFormat
@@ -151,7 +152,7 @@ fun AccountScreen(repo: ZyneRepository, modifier: Modifier = Modifier) {
 
 @Composable
 private fun PlanCard(plan: Plan, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(ZyneRadius.card)
+    val shape = ZyneShape(ZyneRadius.card)
     val borderColor = if (selected) Zyne.colors.text else Zyne.colors.border
     val description = "${plan.title}, ${rupiah(plan.priceIdr)}" + if (selected) ", dipilih" else ""
     Column(
@@ -171,7 +172,7 @@ private fun PlanCard(plan: Plan, selected: Boolean, onSelect: () -> Unit, modifi
                     style = ZyneType.caption,
                     color = Zyne.colors.onAccent,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(ZyneRadius.pill))
+                        .clip(ZyneShape(ZyneRadius.pill))
                         .background(Zyne.colors.accent)
                         .padding(horizontal = ZyneSpace.sm, vertical = 2.dp),
                 )

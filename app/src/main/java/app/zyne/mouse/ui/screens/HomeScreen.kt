@@ -23,6 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.remember
+import app.zyne.mouse.ui.theme.ZyneShape
 import androidx.compose.ui.unit.dp
 import app.zyne.mouse.data.DeviceState
 import app.zyne.mouse.data.Game
@@ -32,6 +35,7 @@ import app.zyne.mouse.ui.components.ZText
 import app.zyne.mouse.ui.components.zClickable
 import app.zyne.mouse.ui.theme.Zyne
 import app.zyne.mouse.ui.theme.ZyneRadius
+import app.zyne.mouse.ui.theme.ZyneShape
 import app.zyne.mouse.ui.theme.ZyneSpace
 import app.zyne.mouse.ui.theme.ZyneType
 
@@ -93,7 +97,7 @@ private fun DevicePill(name: String, connected: Boolean) {
         Box(
             Modifier
                 .size(8.dp)
-                .clip(RoundedCornerShape(ZyneRadius.pill))
+                .clip(ZyneShape(ZyneRadius.pill))
                 .background(if (connected) Zyne.colors.accent else Zyne.colors.textDisabled)
         )
         ZText("$name: $state", style = ZyneType.label, color = if (connected) Zyne.colors.accent else Zyne.colors.textMuted)
@@ -102,49 +106,44 @@ private fun DevicePill(name: String, connected: Boolean) {
 
 @Composable
 private fun GameCard(game: Game, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(ZyneRadius.card)
-    Column(
+    val shape = ZyneShape(ZyneRadius.card)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val icon = remember(game.packageName) { loadAppIcon(context, game.packageName) }
+    Row(
         modifier = Modifier
-            .width(180.dp)
+            .width(360.dp)
             .zClickable(shape, label = "Buka ${game.name}", onClick = onClick)
-            .background(Zyne.colors.surface),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(Zyne.colors.accentContainer)
+            .padding(ZyneSpace.lg),
+        horizontalArrangement = Arrangement.spacedBy(ZyneSpace.lg),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(150.dp)
-                .padding(ZyneSpace.md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // Ikon pengganti: huruf pertama. Ikon asli app game diambil dari PackageManager saat daftar game nyata dibuat.
-            Box(
-                modifier = Modifier
-                    .size(65.dp)
-                    .clip(RoundedCornerShape(ZyneRadius.chip))
-                    .background(Zyne.colors.accentContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                ZText(game.name.take(1).uppercase(), style = ZyneType.display, color = Zyne.colors.accent)
-            }
-            ZText(
-                game.name,
-                style = ZyneType.title,
-                maxLines = 1,
-                modifier = Modifier.padding(top = ZyneSpace.sm),
-            )
-        }
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .background(Zyne.colors.primaryContainer),
+            modifier = Modifier.size(104.dp).clip(ZyneShape(ZyneRadius.chip)).background(Zyne.colors.surface),
             contentAlignment = Alignment.Center,
         ) {
-            ZText("Buka", style = ZyneType.label)
+            if (icon != null) {
+                androidx.compose.foundation.Image(bitmap = icon, contentDescription = null, modifier = Modifier.fillMaxSize())
+            } else {
+                ZText(game.name.take(1).uppercase(), style = ZyneType.display, color = Zyne.colors.accent)
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(ZyneSpace.xs), modifier = Modifier.weight(1f)) {
+            ZText(game.name, style = ZyneType.display, maxLines = 1)
+            ZText("Atur tombol sendiri", style = ZyneType.label, color = Zyne.colors.textMuted)
+            Box(
+                modifier = Modifier.padding(top = ZyneSpace.sm).fillMaxWidth().height(36.dp).background(Zyne.colors.accent),
+                contentAlignment = Alignment.Center,
+            ) { ZText("Buka", style = ZyneType.label, color = Zyne.colors.onAccent) }
         }
     }
+}
+
+private fun loadAppIcon(context: android.content.Context, pkg: String): androidx.compose.ui.graphics.ImageBitmap? = try {
+    val d = context.packageManager.getApplicationIcon(pkg)
+    val bmp = androidx.core.graphics.drawable.toBitmap(d, 256, 256)
+    bmp.asImageBitmap()
+} catch (_: Throwable) {
+    null
 }
 
 @Composable

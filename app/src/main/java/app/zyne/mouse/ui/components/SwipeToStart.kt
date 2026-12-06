@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.zyne.mouse.ui.theme.Zyne
 import app.zyne.mouse.ui.theme.ZyneRadius
+import app.zyne.mouse.ui.theme.ZyneShape
 import app.zyne.mouse.ui.theme.ZyneType
 import kotlin.math.roundToInt
 
@@ -52,7 +53,7 @@ fun SwipeToStart(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val shape = RoundedCornerShape(ZyneRadius.pill)
+    val shape = ZyneShape(ZyneRadius.pill)
     val handleSize = 72.dp
     BoxWithConstraints(
         modifier = modifier

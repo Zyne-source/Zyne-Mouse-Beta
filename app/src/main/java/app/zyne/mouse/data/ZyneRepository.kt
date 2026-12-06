@@ -120,7 +120,9 @@ class RealZyneRepository(
         store.deleteKeymap(game.packageName)
     }
 
-    override fun keymap(packageName: String): Keymap = store.keymap(packageName) ?: Keymap.freeFireDefault()
+    override fun keymap(packageName: String): Keymap = store.keymap(packageName) ?: Keymap.empty()
+
+    private fun repoKeymapEmpty(game: Game) = keymap(game.packageName).points.isEmpty()
 
     override fun saveKeymap(packageName: String, keymap: Keymap) = store.saveKeymap(packageName, keymap)
 
@@ -136,7 +138,8 @@ class RealZyneRepository(
             !e.permission -> return refuse("Beri izin Shizuku untuk Zyne Mouse di Setelan.")
             !e.overlay -> return refuse("Izinkan Zyne Mouse tampil di atas app lain.")
             !devices.value.anyConnected -> return refuse("Hubungkan mouse atau keyboard dulu.")
-            !acc.isPremium && acc.credits <= 0 -> return refuse("Kredit habis. Tonton iklan atau ambil premium.")
+            !acc.isPremium && acc.credits < CREDIT_PER_GAME -> return refuse("Kredit kurang (butuh $CREDIT_PER_GAME). Tonton iklan atau ambil premium.")
+            repoKeymapEmpty(game) -> return refuse("Tata letak masih kosong. Buka Atur tombol, lalu pakai contoh atau tambah titik.")
             context.packageManager.getLaunchIntentForPackage(game.packageName) == null ->
                 return refuse("Game tidak ditemukan di perangkat.")
         }
@@ -184,7 +187,7 @@ class RealZyneRepository(
 
     companion object {
         const val CREDIT_CAP = 100
-        const val CREDIT_PER_GAME = 1
+        const val CREDIT_PER_GAME = 5
         const val AD_REWARD = 10
     }
 }

@@ -58,7 +58,11 @@ data class Keymap(
          * Tata letak bawaan untuk game tembak landscape. Posisi hanya perkiraan:
          * sesuaikan dengan tampilan tombol di game Anda lewat editor tata letak.
          */
-        fun freeFireDefault() = Keymap(
+        /** Tata letak awal kosong: tiap pemain mengatur tombolnya sendiri. */
+        fun empty() = Keymap(points = emptyList())
+
+        /** Contoh opsional untuk game tembak. Bukan bawaan; hanya dipakai kalau pemain memintanya. */
+        fun example() = Keymap(
             points = listOf(
                 ControlPoint(JOYSTICK, "Joystick (W A S D)", null, 14f, 68f),
                 ControlPoint(CAMERA, "Pusat kamera (gerak mouse)", null, 68f, 42f),

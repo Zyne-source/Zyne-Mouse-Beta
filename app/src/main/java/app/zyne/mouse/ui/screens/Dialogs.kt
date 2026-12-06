@@ -46,20 +46,12 @@ fun GameDialog(repo: ZyneRepository, game: Game, onEditKeymap: () -> Unit, onDis
     val context = LocalContext.current
     val account by repo.account.collectAsState()
     val devices by repo.devices.collectAsState()
-    val graphics by repo.graphics.collectAsState()
     val engine by repo.engine.collectAsState()
-    var tab by remember { mutableIntStateOf(0) }
 
     ZyneDialog(title = game.name, onDismiss = onDismiss) {
         ZText(game.packageName, style = ZyneType.caption, color = Zyne.colors.textMuted)
-        Segmented(
-            options = listOf(SegmentOption("Utama"), SegmentOption("Grafis")),
-            selectedIndex = tab,
-            onSelect = { tab = it },
-            onLockedTap = {},
-        )
-        if (tab == 0) {
-            val cost = if (account.isPremium) "Gratis untuk akun premium" else "Memakai 1 kredit, tidak dikembalikan"
+        run {
+            val cost = if (account.isPremium) "Gratis untuk akun premium" else "Memakai ${app.zyne.mouse.data.RealZyneRepository.CREDIT_PER_GAME} kredit, tidak dikembalikan"
             ZText(cost, style = ZyneType.label, color = Zyne.colors.textMuted)
             val problem = when {
                 !engine.installed -> "Shizuku belum terpasang (lihat Setelan > Mesin input)."
@@ -87,35 +79,6 @@ fun GameDialog(repo: ZyneRepository, game: Game, onEditKeymap: () -> Unit, onDis
             )
             ZButton(text = "Atur tata letak tombol", primary = false, onClick = onEditKeymap)
             ZButton(text = "Hapus dari daftar", primary = false, onClick = { repo.removeGame(game); onDismiss() })
-        } else {
-            LabeledSlider(
-                label = "Filter tekstur",
-                valueText = LEVEL_NAMES[graphics.textureLevel],
-                value = graphics.textureLevel.toFloat(),
-                onValueChange = { v -> repo.updateGraphics { it.copy(textureLevel = v.roundToInt()) } },
-                range = 0f..3f,
-                steps = 2,
-            )
-            LabeledSlider(
-                label = "Filter resolusi",
-                valueText = LEVEL_NAMES[graphics.resolutionLevel],
-                value = graphics.resolutionLevel.toFloat(),
-                onValueChange = { v -> repo.updateGraphics { it.copy(resolutionLevel = v.roundToInt()) } },
-                range = 0f..3f,
-                steps = 2,
-            )
-            ToggleRow(
-                label = "Piksel tajam",
-                description = "Tekstur tanpa penghalusan, tampak lebih tegas.",
-                checked = graphics.sharpPixels,
-                onCheckedChange = { c -> repo.updateGraphics { it.copy(sharpPixels = c) } },
-            )
-            ZText(
-                "Baru tersimpan, belum diterapkan ke game.",
-                style = ZyneType.caption,
-                color = Zyne.colors.warning,
-            )
-            ZButton(text = "Pulihkan bawaan", primary = false, onClick = { repo.resetGraphics() })
         }
     }
 }

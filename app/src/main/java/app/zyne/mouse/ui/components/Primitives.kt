@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.zyne.mouse.ui.theme.Zyne
 import app.zyne.mouse.ui.theme.ZyneRadius
+import app.zyne.mouse.ui.theme.ZyneShape
 import app.zyne.mouse.ui.theme.ZyneSpace
 import app.zyne.mouse.ui.theme.ZyneType
 
@@ -90,7 +91,7 @@ fun Pill(
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(ZyneRadius.pill)
+    val shape = ZyneShape(ZyneRadius.pill)
     val visible = @Composable {
         Row(
             modifier = Modifier
@@ -125,7 +126,7 @@ fun ZCard(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(ZyneRadius.card))
+            .clip(ZyneShape(ZyneRadius.card))
             .background(Zyne.colors.surface)
             .padding(ZyneSpace.cardPadding),
         verticalArrangement = Arrangement.spacedBy(ZyneSpace.xs),
@@ -145,7 +146,7 @@ fun ZButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(ZyneRadius.button)
+    val shape = ZyneShape(ZyneRadius.button)
     val bg = when {
         !enabled -> Zyne.colors.surfaceInset
         primary -> Zyne.colors.accent
@@ -177,7 +178,7 @@ fun ListRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
-    val shape = RoundedCornerShape(ZyneRadius.chip)
+    val shape = ZyneShape(ZyneRadius.chip)
     val base = modifier
         .fillMaxWidth()
         .defaultMinSize(minHeight = ZyneSpace.rowHeight)
@@ -217,7 +218,7 @@ fun Segmented(
     onLockedTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(ZyneRadius.pill)
+    val shape = ZyneShape(ZyneRadius.pill)
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ZyneSpace.sm)) {
         options.forEachIndexed { index, option ->
             val selected = index == selectedIndex && !option.locked
@@ -318,7 +319,7 @@ fun ToggleRow(
 fun StatChip(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(ZyneRadius.chip))
+            .clip(ZyneShape(ZyneRadius.chip))
             .background(Zyne.colors.accentContainer)
             .padding(vertical = ZyneSpace.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -334,7 +335,7 @@ fun StatusChip(text: String, ok: Boolean) {
     val fg = if (ok) Zyne.colors.statusOkText else Zyne.colors.danger
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(ZyneRadius.pill))
+            .clip(ZyneShape(ZyneRadius.pill))
             .background(bg)
             .padding(horizontal = ZyneSpace.md, vertical = ZyneSpace.xs),
         verticalAlignment = Alignment.CenterVertically,
