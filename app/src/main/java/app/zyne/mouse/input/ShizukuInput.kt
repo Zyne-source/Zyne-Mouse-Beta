@@ -106,5 +106,25 @@ object ShizukuInput {
         }
     }
 
+    /** Laporan singkat untuk dikirim saat ada masalah. Tidak berisi data pribadi. */
+    fun report(context: Context): String {
+        val sb = StringBuilder("Zyne diagnostik\n")
+        sb.append("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n")
+        sb.append("Shizuku terpasang: ${isInstalled(context)}\n")
+        sb.append("Shizuku berjalan: ${isAlive()}, versi ${serverVersion()}, uid ${serverUid()}\n")
+        sb.append("Izin Shizuku: ${hasPermission()}\n")
+        sb.append("Izin overlay: ${android.provider.Settings.canDrawOverlays(context)}\n")
+        val result = try {
+            val inj = DirectInjector()
+            val d = inj.diag()
+            inj.destroy()
+            if (d.isEmpty()) "OK" else d
+        } catch (t: Throwable) {
+            "GALAT " + t.javaClass.simpleName + ": " + (t.message ?: "")
+        }
+        sb.append("Penyuntik: $result\n")
+        return sb.toString()
+    }
+
     val serviceBound: Boolean get() = service != null
 }

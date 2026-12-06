@@ -138,6 +138,26 @@ fun SettingsScreen(
             )
         }
 
+        var diag by remember { androidx.compose.runtime.mutableStateOf("") }
+        ZCard(title = "Diagnostik") {
+            ZText(
+                "Kalau game tidak bisa dimulai, jalankan ini lalu kirim hasilnya.",
+                style = ZyneType.caption,
+                color = Zyne.colors.textMuted,
+            )
+            ZButton(
+                text = "Jalankan dan salin laporan",
+                primary = false,
+                onClick = {
+                    diag = ShizukuInput.report(context)
+                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("zyne", diag))
+                    Toast.makeText(context, "Laporan disalin.", Toast.LENGTH_SHORT).show()
+                },
+            )
+            if (diag.isNotEmpty()) ZText(diag, style = ZyneType.caption)
+        }
+
         ZCard(title = "Dasar") {
             ListRow("Opsi tambahan", onClick = onOpenExtra)
             ListRow("Input", onClick = onOpenInput)
