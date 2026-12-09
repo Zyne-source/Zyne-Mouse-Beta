@@ -7,7 +7,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.zyne.mouse"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
         versionCode = 9
         versionName = "0.9.0"
