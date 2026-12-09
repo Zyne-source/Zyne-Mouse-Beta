@@ -361,7 +361,7 @@ class MainActivity : Activity() {
             val result = try {
                 val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
                 m.isAccessible = true
-                val process = m.invoke(null, arrayOf("sh", "-c", "getprop ro.build.version.release; settings get system pointer_speed; wm size"), null, null) as Process
+                val process = m.invoke(null, arrayOf("sh", "-c", "getprop ro.build.version.release; settings get system pointer_speed; wm size"), null, null) as java.lang.Process
                 val output = process.inputStream.bufferedReader().use { it.readText() }
                 val code = process.waitFor()
                 if (code == 0) output.ifBlank { "Tidak ada keluaran dari sistem." } else "Perintah gagal (kode $code)."
