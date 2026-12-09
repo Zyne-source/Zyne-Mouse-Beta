@@ -462,7 +462,7 @@ class MainActivity : Activity() {
         val dm = resources.displayMetrics
         val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
         val mi = ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
-        val devices = InputDevice.getDeviceIds().mapNotNull { InputDevice.getDevice(it) }
+        val devices = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
         val mouse = devices.any { it.sources and InputDevice.SOURCE_MOUSE == InputDevice.SOURCE_MOUSE }
         val keyboard = devices.any { it.sources and InputDevice.SOURCE_KEYBOARD == InputDevice.SOURCE_KEYBOARD }
         diagnosticText.text = "Android ${Build.VERSION.RELEASE} • API ${Build.VERSION.SDK_INT}\nResolusi ${dm.widthPixels} × ${dm.heightPixels} px\nRAM tersedia ${mi.availMem / (1024 * 1024)} MB\nMouse fisik ${if (mouse) "terdeteksi" else "tidak terdeteksi"} • Keyboard fisik ${if (keyboard) "terdeteksi" else "tidak terdeteksi"}"
