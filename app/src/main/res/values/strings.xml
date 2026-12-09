@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Zyne Mouse</string>
+    <string name="accessibility_description">Meneruskan tombol keyboard yang dipilih menjadi ketukan layar pada koordinat yang dikonfigurasi pengguna.</string>
+</resources>
